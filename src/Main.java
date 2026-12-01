@@ -2,129 +2,198 @@
 import java.util.Scanner;
 
 public class Main {
+    static void displayBookingStatus(char[][] seats){
+        int bookedSeats = 0;
+        int unbookedSeats = 0;
+        int totalSeats = seats.length * seats[0].length;
+        double  occupancy = 0;
+        for(int i = 0; i < seats.length; i++){
+            for(int j = 0; j < seats[i].length; j++){
+                if(seats[i][j] == 'X'){
+                    bookedSeats++;
+                }else {
+                    unbookedSeats++;
+                }
+            }
+        }
+        occupancy = (double) (bookedSeats /totalSeats)*100;
+        System.out.println("========================================");
+        System.out.println("             BOOKING STATUS");
+        System.out.println("========================================");
+        System.out.println();
+        System.out.println(" Total Seats       : " + totalSeats);
+        System.out.println(" Booked Seats      : " + bookedSeats);
+        System.out.println(" Available Seats   : " + unbookedSeats);
+        System.out.println();
+        System.out.println(" Occupancy Rate    : " + occupancy + "%");
+        System.out.println();
+        System.out.println("========================================");
+        if (occupancy > 80) {
+            System.out.println("Almost Full!");
+        }
+
+    }
+
+    static int[] getSeatPosition(char[][] seats, Scanner sc) {
+        System.out.println("Enter seat number:");
+        int seatNumber = sc.nextInt();
+
+        int row = seatNumber / 10;
+        int col = seatNumber % 10;
+
+        if (row < 1 || row > seats.length ||
+                col < 1 || col > seats[0].length) {
+            System.out.println("Invalid Seat Number");
+            return null;
+        }
+
+        row--;
+        col--;
+
+        return new int[]{row, col};
+    }
+
+    static void displayMovies(String[] movieNames) {
+        System.out.println("========== AVAILABLE MOVIES ==========");
+        System.out.println();
+
+        System.out.println("Movie No.       Movie Name");
+        System.out.println("--------------------------------------");
+
+        for (int i = 0; i < movieNames.length; i++) {
+            System.out.println((i + 1) + "\t\t\t\t" + movieNames[i]);
+        }
+
+        System.out.println("======================================");
+    }
+
+    static void cancelBooking(char[][] seats, Scanner sc) {
+
+        int[] positions = getSeatPosition(seats, sc);
+
+        if (positions == null) {
+            return;
+        }
+
+        int row = positions[0];
+        int col = positions[1];
+
+        if (seats[row][col] == 'X') {
+            seats[row][col] = 'O';
+            System.out.println("Seat Cancelled successfully!");
+            displaySeats(seats);
+        } else {
+            System.out.println("Seat Is Free Already!");
+        }
+    }
+
+    static void bookSeat(char[][] seats, Scanner sc) {
+
+        int[] position = getSeatPosition(seats, sc);
+
+        if (position == null) {
+            return;
+        }
+
+        int row = position[0];
+        int col = position[1];
+
+        if (seats[row][col] == 'X') {
+            System.out.println("Seat number is already booked");
+        } else {
+            seats[row][col] = 'X';
+            System.out.println("Seat booked successfully!");
+            displaySeats(seats);
+        }
+    }
+
+    static void displaySeats(char[][] seats) {
+
+        for (int k = 0; k < seats[0].length; k++) {
+            System.out.print("   " + (k + 1));
+        }
+
+        System.out.println();
+
+        for (int i = 0; i < seats.length; i++) {
+            System.out.print("Row " + (i + 1) + " ");
+
+            for (int j = 0; j < seats[i].length; j++) {
+                System.out.print(" " + seats[i][j] + " ");
+            }
+
+            System.out.println();
+        }
+    }
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
 
-        final int CORRECT_PIN = 1234;
-        int attempts = 0;
-        boolean isLoggedIn = false;
+        char[][] seats = new char[5][6];
 
-        double balance = 2500.75;
-        int transactionsCount = 0;
+        String[] movieNames = {
+                "Superman", "Avatar", "Minecraft", "Inside Out", "F1"
+        };
 
-        // Login
-        while (attempts < 3) {
-
-            System.out.print("Enter your 4-digit PIN: ");
-            int pin = sc.nextInt();
-
-            if (pin == CORRECT_PIN) {
-                isLoggedIn = true;
-                System.out.println("Login successful!");
-                break;
-            } else {
-                attempts++;
-                System.out.println("Incorrect PIN. Attempts left: "
-                        + (3 - attempts));
+        for (int i = 0; i < seats.length; i++) {
+            for (int j = 0; j < seats[i].length; j++) {
+                seats[i][j] = 'O';
             }
         }
 
-        if (!isLoggedIn) {
-            System.out.println("Your account has been locked.");
-        } else {
+        int choice;
 
-            int choice;
+        do {
+            System.out.println("\n===== Cinema Ticket Booking System =====");
+            System.out.println("1. Display Seats");
+            System.out.println("2. Book Seat");
+            System.out.println("3. Cancel Booking");
+            System.out.println("4. Show All Movies");
+            System.out.println("5. Show Booking Status");
+            System.out.println("0. Exit");
 
-            do {
 
-                System.out.println("\n========= ATM =========");
-                System.out.println("1. Check Balance");
-                System.out.println("2. Deposit");
-                System.out.println("3. Withdraw");
-                System.out.println("4. Show Account Status");
-                System.out.println("5. Exit");
-                System.out.println("=======================");
+            System.out.print("Enter your choice: ");
 
-                System.out.print("Choose an option: ");
-                choice = sc.nextInt();
+            if (!sc.hasNextInt()) {
+                System.out.println("Invalid input! Please enter a number.");
+                break;
+            }
 
-                switch (choice) {
 
-                    case 1:
-                        System.out.printf("Current Balance: \t "+
-                                balance);
-                        break;
+            choice = sc.nextInt();
 
-                    case 2:
-                        System.out.print("Enter deposit amount: ");
-                        double depositAmount = sc.nextDouble();
-
-                        if (depositAmount <= 0) {
-                            System.out.println("Invalid amount.");
-                        } else {
-                            balance += depositAmount;
-                            transactionsCount++;
-
-                            System.out.println("Deposit successful!");
-                            System.out.printf("Updated Balance: \t"+
-                                    balance);
-                        }
-                        break;
-
-                    case 3:
-                        System.out.print("Enter withdrawal amount: ");
-                        double withdrawAmount = sc.nextDouble();
-
-                        if (withdrawAmount == 0) {
-                            System.out.println("Transaction cancelled.");
-                        } else if (withdrawAmount < 0) {
-                            System.out.println("Invalid amount.");
-                        } else if (withdrawAmount > balance) {
-                            System.out.println("Insufficient balance.");
-                        } else {
-                            balance -= withdrawAmount;
-                            transactionsCount++;
-
-                            System.out.println("Withdrawal successful!");
-                            System.out.printf("Updated Balance: \t"+
-                                    balance);
-
-                            if (balance == 0) {
-                                System.out.println(
-                                        "Warning: Your account is empty.");
-                            }
-                        }
-                        break;
-
-                    case 4:
-                        if (balance >= 5000) {
-                            System.out.println("VIP Customer");
-                        } else if (balance >= 1000) {
-                            System.out.println("Regular Customer");
-                        } else {
-                            System.out.println("Low Balance");
-                        }
-                        break;
-
-                    case 5:
-                        System.out.println(
-                                "Thank you for using our ATM.");
-                        System.out.println("Total Transactions: "
-                                + transactionsCount);
-                        break;
-
-                    default:
-                        System.out.println("Invalid option.");
-                }
-
-                if (choice == 5) {
+            switch (choice) {
+                case 1:
+                    displaySeats(seats);
                     break;
-                }
 
-            } while (true);
-        }
+                case 2:
+                    bookSeat(seats, sc);
+                    break;
+
+                case 3:
+                    cancelBooking(seats, sc);
+                    break;
+
+                case 4:
+                    displayMovies(movieNames);
+                    break;
+
+                case 5:
+                    displayBookingStatus(seats);
+                    break;
+
+                case 0:
+                    System.out.println("Thank you for using our Cinema System!");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice! Please try again.");
+            }
+
+        } while (choice != 0);
 
         sc.close();
     }
